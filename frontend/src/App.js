@@ -44,6 +44,7 @@ import TermsPage from "@/pages/TermsPage";
 import PrivacyPage from "@/pages/PrivacyPage";
 import TrackOrderPage from "@/pages/TrackOrderPage";
 import WishlistPage from "@/pages/WishlistPage";
+import ShippingInfoPage from "@/pages/ShippingInfoPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -113,6 +114,7 @@ function App() {
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/track-order" element={<TrackOrderPage />} />
                 <Route path="/wishlist" element={<WishlistPage />} />
+                <Route path="/shipping-info" element={<ShippingInfoPage />} />
               </Routes>
             </BrowserRouter>
             <Toaster position="top-right" richColors />

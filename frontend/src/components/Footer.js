@@ -20,7 +20,7 @@ const Footer = () => {
   const infoLinks = [
     { name: 'Privacy Policy', href: '/privacy' },
     { name: 'Terms & Conditions', href: '/terms' },
-    { name: 'Shipping Info', href: '/faq' }
+    { name: 'Shipping Info', href: '/shipping-info' }
   ];
 
   return (
