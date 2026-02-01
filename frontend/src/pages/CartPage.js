@@ -10,7 +10,7 @@ import Footer from '../components/Footer';
 
 const CartPage = () => {
   const navigate = useNavigate();
-  const { cartItems, cartTotal, updateCartItem, removeFromCart, isLoading } = useCart();
+  const { cartItems, cartTotal, updateCartItem, removeFromCart, isLoading, isItemUpdating } = useCart();
   const [couponCode, setCouponCode] = React.useState('');
   const [couponDiscount, setCouponDiscount] = React.useState(0);
   const [appliedCoupon, setAppliedCoupon] = React.useState(null);
@@ -149,17 +149,25 @@ const CartPage = () => {
 
                       <div className="flex flex-wrap items-center justify-between gap-4 mt-4">
                         {/* Quantity Controls */}
-                        <div className="flex items-center border rounded-lg">
+                        <div className={`flex items-center border rounded-lg transition-opacity ${isItemUpdating(item.id) ? 'opacity-60' : ''}`}>
                           <button 
                             onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
-                            className="p-2 hover:bg-gray-100 transition-colors"
+                            disabled={isItemUpdating(item.id)}
+                            className="p-2 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <Minus className="w-4 h-4" />
                           </button>
-                          <span className="px-4 font-semibold">{item.quantity}</span>
+                          <span className="px-4 font-semibold min-w-[3rem] text-center">
+                            {isItemUpdating(item.id) ? (
+                              <span className="inline-block w-4 h-4 border-2 border-[#1a4d2e] border-t-transparent rounded-full animate-spin"></span>
+                            ) : (
+                              item.quantity
+                            )}
+                          </span>
                           <button 
                             onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
-                            className="p-2 hover:bg-gray-100 transition-colors"
+                            disabled={isItemUpdating(item.id)}
+                            className="p-2 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <Plus className="w-4 h-4" />
                           </button>
@@ -167,7 +175,7 @@ const CartPage = () => {
 
                         {/* Price */}
                         <div className="text-right">
-                          <p className="font-bold text-[#2d2d2d] text-lg">
+                          <p className={`font-bold text-[#2d2d2d] text-lg transition-all ${isItemUpdating(item.id) ? 'opacity-60' : ''}`}>
                             ${(item.product?.price * item.quantity).toFixed(2)}
                           </p>
                           {item.quantity > 1 && (

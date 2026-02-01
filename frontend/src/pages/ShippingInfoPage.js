@@ -25,7 +25,7 @@ const ShippingInfoPage = () => {
       price: '$9.99',
       freeOver: '$100',
       icon: Truck,
-      color: 'from-blue-500 to-blue-600',
+      color: 'from-[#1a4d2e] to-[#2d6b3f]',
       features: ['Package tracking', 'Signature on delivery', 'Insurance included']
     },
     {
@@ -36,7 +36,7 @@ const ShippingInfoPage = () => {
       price: '$24.99',
       freeOver: '$300',
       icon: Zap,
-      color: 'from-orange-500 to-orange-600',
+      color: 'from-[#f5a623] to-amber-600',
       features: ['Priority handling', 'Real-time tracking', 'Expedited processing']
     },
     {
@@ -47,7 +47,7 @@ const ShippingInfoPage = () => {
       price: '$99.99',
       freeOver: '$1000',
       icon: Home,
-      color: 'from-purple-500 to-purple-600',
+      color: 'from-[#143d24] to-[#1a4d2e]',
       features: ['Room of choice delivery', 'Professional assembly', 'Packaging removal']
     }
   ];

@@ -1,10 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, CreditCard, Truck, Check, ArrowLeft, Lock } from 'lucide-react';
+import { ChevronRight, CreditCard, Truck, Check, ArrowLeft, Lock, MapPin, Plus, Edit2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '../components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/select';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'sonner';
@@ -13,6 +26,18 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+// US States list
+const US_STATES = [
+  'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut',
+  'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa',
+  'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan',
+  'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire',
+  'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio',
+  'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota',
+  'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia',
+  'Wisconsin', 'Wyoming'
+];
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
@@ -23,6 +48,32 @@ const CheckoutPage = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderComplete, setOrderComplete] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
+  
+  // Saved addresses state
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
+  const [selectedShippingAddressId, setSelectedShippingAddressId] = useState(null);
+  const [selectedBillingAddressId, setSelectedBillingAddressId] = useState(null);
+  const [useNewShippingAddress, setUseNewShippingAddress] = useState(false);
+  const [useNewBillingAddress, setUseNewBillingAddress] = useState(false);
+  const [showAddressDialog, setShowAddressDialog] = useState(false);
+  const [addressDialogType, setAddressDialogType] = useState('shipping'); // 'shipping' or 'billing'
+  const [isAddingAddress, setIsAddingAddress] = useState(false);
+  
+  // New address form state
+  const [newAddressForm, setNewAddressForm] = useState({
+    type: 'shipping',
+    first_name: '',
+    last_name: '',
+    address_line1: '',
+    address_line2: '',
+    city: '',
+    state: '',
+    zip_code: '',
+    country: 'United States',
+    phone: '',
+    is_default: false
+  });
   
   const [formData, setFormData] = useState({
     email: user?.email || '',
@@ -35,6 +86,16 @@ const CheckoutPage = () => {
     state: '',
     zipCode: '',
     country: 'United States',
+    // Billing address fields
+    billingFirstName: '',
+    billingLastName: '',
+    billingAddress1: '',
+    billingAddress2: '',
+    billingCity: '',
+    billingState: '',
+    billingZipCode: '',
+    billingCountry: 'United States',
+    billingPhone: '',
     paymentMethod: 'card',
     cardNumber: '',
     cardExpiry: '',
@@ -60,8 +121,62 @@ const CheckoutPage = () => {
         lastName: user.last_name || '',
         phone: user.phone || ''
       }));
+      setNewAddressForm(prev => ({
+        ...prev,
+        first_name: user.first_name || '',
+        last_name: user.last_name || '',
+        phone: user.phone || ''
+      }));
     }
   }, [user]);
+
+  // Fetch saved addresses for logged-in users
+  useEffect(() => {
+    const fetchSavedAddresses = async () => {
+      if (isAuthenticated) {
+        setIsLoadingAddresses(true);
+        try {
+          const response = await axios.get(`${API}/addresses`);
+          setSavedAddresses(response.data);
+          
+          // Auto-select default addresses
+          const defaultShipping = response.data.find(addr => addr.is_default && addr.type === 'shipping');
+          const defaultBilling = response.data.find(addr => addr.is_default && addr.type === 'billing');
+          const anyDefault = response.data.find(addr => addr.is_default);
+          
+          if (defaultShipping) {
+            setSelectedShippingAddressId(defaultShipping.id);
+            populateFormFromAddress(defaultShipping, 'shipping');
+          } else if (anyDefault) {
+            setSelectedShippingAddressId(anyDefault.id);
+            populateFormFromAddress(anyDefault, 'shipping');
+          } else if (response.data.length > 0) {
+            setSelectedShippingAddressId(response.data[0].id);
+            populateFormFromAddress(response.data[0], 'shipping');
+          } else {
+            setUseNewShippingAddress(true);
+          }
+          
+          if (defaultBilling) {
+            setSelectedBillingAddressId(defaultBilling.id);
+          } else if (anyDefault) {
+            setSelectedBillingAddressId(anyDefault.id);
+          } else if (response.data.length > 0) {
+            setSelectedBillingAddressId(response.data[0].id);
+          }
+        } catch (error) {
+          console.error('Error fetching addresses:', error);
+        } finally {
+          setIsLoadingAddresses(false);
+        }
+      } else {
+        setUseNewShippingAddress(true);
+        setUseNewBillingAddress(true);
+      }
+    };
+    
+    fetchSavedAddresses();
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (cartItems.length === 0 && !orderComplete) {
@@ -69,9 +184,132 @@ const CheckoutPage = () => {
     }
   }, [cartItems, navigate, orderComplete]);
 
+  // Populate form from selected address
+  const populateFormFromAddress = (address, type) => {
+    if (type === 'shipping') {
+      setFormData(prev => ({
+        ...prev,
+        firstName: address.first_name || prev.firstName,
+        lastName: address.last_name || prev.lastName,
+        phone: address.phone || prev.phone,
+        address1: address.address_line1 || '',
+        address2: address.address_line2 || '',
+        city: address.city || '',
+        state: address.state || '',
+        zipCode: address.zip_code || '',
+        country: address.country || 'United States'
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        billingFirstName: address.first_name || '',
+        billingLastName: address.last_name || '',
+        billingPhone: address.phone || '',
+        billingAddress1: address.address_line1 || '',
+        billingAddress2: address.address_line2 || '',
+        billingCity: address.city || '',
+        billingState: address.state || '',
+        billingZipCode: address.zip_code || '',
+        billingCountry: address.country || 'United States'
+      }));
+    }
+  };
+
+  // Handle selecting a saved address
+  const handleSelectAddress = (addressId, type) => {
+    const address = savedAddresses.find(a => a.id === addressId);
+    if (address) {
+      if (type === 'shipping') {
+        setSelectedShippingAddressId(addressId);
+        setUseNewShippingAddress(false);
+        populateFormFromAddress(address, 'shipping');
+      } else {
+        setSelectedBillingAddressId(addressId);
+        setUseNewBillingAddress(false);
+        populateFormFromAddress(address, 'billing');
+      }
+    }
+  };
+
+  // Handle adding a new address
+  const handleAddNewAddress = async (e) => {
+    e.preventDefault();
+    
+    if (!newAddressForm.first_name || !newAddressForm.last_name || 
+        !newAddressForm.address_line1 || !newAddressForm.city || 
+        !newAddressForm.state || !newAddressForm.zip_code || !newAddressForm.phone) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+    
+    setIsAddingAddress(true);
+    try {
+      const addressData = {
+        ...newAddressForm,
+        type: addressDialogType,
+        is_default: savedAddresses.length === 0
+      };
+      
+      const response = await axios.post(`${API}/addresses`, addressData);
+      const newAddress = response.data;
+      
+      setSavedAddresses(prev => [...prev, newAddress]);
+      
+      // Auto-select the new address
+      if (addressDialogType === 'shipping') {
+        setSelectedShippingAddressId(newAddress.id);
+        setUseNewShippingAddress(false);
+        populateFormFromAddress(newAddress, 'shipping');
+      } else {
+        setSelectedBillingAddressId(newAddress.id);
+        setUseNewBillingAddress(false);
+        populateFormFromAddress(newAddress, 'billing');
+      }
+      
+      toast.success('Address added successfully!');
+      setShowAddressDialog(false);
+      resetNewAddressForm();
+    } catch (error) {
+      console.error('Error adding address:', error);
+      toast.error(error.response?.data?.detail || 'Failed to add address');
+    } finally {
+      setIsAddingAddress(false);
+    }
+  };
+
+  const resetNewAddressForm = () => {
+    setNewAddressForm({
+      type: 'shipping',
+      first_name: user?.first_name || '',
+      last_name: user?.last_name || '',
+      address_line1: '',
+      address_line2: '',
+      city: '',
+      state: '',
+      zip_code: '',
+      country: 'United States',
+      phone: user?.phone || '',
+      is_default: false
+    });
+  };
+
+  const openAddAddressDialog = (type) => {
+    setAddressDialogType(type);
+    resetNewAddressForm();
+    setShowAddressDialog(true);
+  };
+
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  };
+
+  const handleNewAddressInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setNewAddressForm(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
@@ -89,9 +327,12 @@ const CheckoutPage = () => {
       }
     }
     if (currentStep === 2) {
-      if (!formData.address1 || !formData.city || !formData.state || !formData.zipCode) {
-        toast.error('Please fill in all required shipping fields');
-        return false;
+      // Check if using new address or saved address
+      if (useNewShippingAddress || !selectedShippingAddressId) {
+        if (!formData.address1 || !formData.city || !formData.state || !formData.zipCode) {
+          toast.error('Please fill in all required shipping fields');
+          return false;
+        }
       }
     }
     return true;
@@ -313,65 +554,175 @@ const CheckoutPage = () => {
                 {step === 2 && (
                   <div>
                     <h2 className="font-semibold text-xl text-[#2d2d2d] mb-6">Shipping Address</h2>
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="address1">Street Address *</Label>
-                        <Input
-                          id="address1"
-                          name="address1"
-                          value={formData.address1}
-                          onChange={handleInputChange}
-                          placeholder="123 Main Street"
-                          className="mt-1"
-                        />
+                    
+                    {/* Saved Addresses Section for Logged-in Users */}
+                    {isAuthenticated && savedAddresses.length > 0 && !useNewShippingAddress && (
+                      <div className="mb-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <p className="text-sm text-[#666666]">Select from your saved addresses</p>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openAddAddressDialog('shipping')}
+                            className="text-[#1a4d2e] hover:bg-[#1a4d2e]/10"
+                          >
+                            <Plus className="w-4 h-4 mr-1" />
+                            Add New
+                          </Button>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          {savedAddresses.map((address) => (
+                            <div
+                              key={address.id}
+                              onClick={() => handleSelectAddress(address.id, 'shipping')}
+                              className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                                selectedShippingAddressId === address.id
+                                  ? 'border-[#1a4d2e] bg-[#1a4d2e]/5 ring-2 ring-[#1a4d2e]/20'
+                                  : 'border-gray-200 hover:border-[#1a4d2e]/50'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between">
+                                <div className="flex items-start gap-3">
+                                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${
+                                    selectedShippingAddressId === address.id
+                                      ? 'border-[#1a4d2e] bg-[#1a4d2e]'
+                                      : 'border-gray-300'
+                                  }`}>
+                                    {selectedShippingAddressId === address.id && (
+                                      <Check className="w-3 h-3 text-white" />
+                                    )}
+                                  </div>
+                                  <div>
+                                    <p className="font-medium text-[#2d2d2d]">
+                                      {address.first_name} {address.last_name}
+                                      {address.is_default && (
+                                        <span className="ml-2 text-xs bg-[#1a4d2e]/10 text-[#1a4d2e] px-2 py-0.5 rounded">
+                                          Default
+                                        </span>
+                                      )}
+                                    </p>
+                                    <p className="text-sm text-[#666666]">
+                                      {address.address_line1}
+                                      {address.address_line2 && `, ${address.address_line2}`}
+                                    </p>
+                                    <p className="text-sm text-[#666666]">
+                                      {address.city}, {address.state} {address.zip_code}
+                                    </p>
+                                    {address.phone && (
+                                      <p className="text-sm text-[#666666]">{address.phone}</p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        
+                        <button
+                          onClick={() => {
+                            setUseNewShippingAddress(true);
+                            setSelectedShippingAddressId(null);
+                            setFormData(prev => ({
+                              ...prev,
+                              address1: '',
+                              address2: '',
+                              city: '',
+                              state: '',
+                              zipCode: ''
+                            }));
+                          }}
+                          className="mt-4 text-sm text-[#1a4d2e] hover:underline flex items-center gap-1"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                          Enter a different address
+                        </button>
                       </div>
-                      <div>
-                        <Label htmlFor="address2">Apartment, Suite, etc.</Label>
-                        <Input
-                          id="address2"
-                          name="address2"
-                          value={formData.address2}
-                          onChange={handleInputChange}
-                          placeholder="Apt 4B"
-                          className="mt-1"
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    )}
+                    
+                    {/* New Address Form */}
+                    {(useNewShippingAddress || !isAuthenticated || savedAddresses.length === 0) && (
+                      <div className="space-y-4">
+                        {isAuthenticated && savedAddresses.length > 0 && (
+                          <button
+                            onClick={() => {
+                              setUseNewShippingAddress(false);
+                              if (savedAddresses.length > 0) {
+                                const defaultAddr = savedAddresses.find(a => a.is_default) || savedAddresses[0];
+                                handleSelectAddress(defaultAddr.id, 'shipping');
+                              }
+                            }}
+                            className="text-sm text-[#1a4d2e] hover:underline flex items-center gap-1 mb-4"
+                          >
+                            <MapPin className="w-4 h-4" />
+                            Use a saved address instead
+                          </button>
+                        )}
+                        
                         <div>
-                          <Label htmlFor="city">City *</Label>
+                          <Label htmlFor="address1">Street Address *</Label>
                           <Input
-                            id="city"
-                            name="city"
-                            value={formData.city}
+                            id="address1"
+                            name="address1"
+                            value={formData.address1}
                             onChange={handleInputChange}
-                            placeholder="New York"
+                            placeholder="123 Main Street"
                             className="mt-1"
                           />
                         </div>
                         <div>
-                          <Label htmlFor="state">State *</Label>
+                          <Label htmlFor="address2">Apartment, Suite, etc.</Label>
                           <Input
-                            id="state"
-                            name="state"
-                            value={formData.state}
+                            id="address2"
+                            name="address2"
+                            value={formData.address2}
                             onChange={handleInputChange}
-                            placeholder="NY"
+                            placeholder="Apt 4B"
                             className="mt-1"
                           />
                         </div>
-                        <div>
-                          <Label htmlFor="zipCode">ZIP Code *</Label>
-                          <Input
-                            id="zipCode"
-                            name="zipCode"
-                            value={formData.zipCode}
-                            onChange={handleInputChange}
-                            placeholder="10001"
-                            className="mt-1"
-                          />
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div>
+                            <Label htmlFor="city">City *</Label>
+                            <Input
+                              id="city"
+                              name="city"
+                              value={formData.city}
+                              onChange={handleInputChange}
+                              placeholder="New York"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="state">State *</Label>
+                            <Select
+                              value={formData.state}
+                              onValueChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
+                            >
+                              <SelectTrigger className="mt-1">
+                                <SelectValue placeholder="Select State" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {US_STATES.map(state => (
+                                  <SelectItem key={state} value={state}>{state}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label htmlFor="zipCode">ZIP Code *</Label>
+                            <Input
+                              id="zipCode"
+                              name="zipCode"
+                              value={formData.zipCode}
+                              onChange={handleInputChange}
+                              placeholder="10001"
+                              className="mt-1"
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Shipping Options */}
                     <div className="mt-8">
@@ -460,6 +811,222 @@ const CheckoutPage = () => {
                         </p>
                       </div>
                     )}
+
+                    {/* Billing Address Section */}
+                    <div className="mt-8 pt-6 border-t">
+                      <h3 className="font-semibold text-[#2d2d2d] mb-4">Billing Address</h3>
+                      
+                      {/* Same as Shipping Checkbox */}
+                      <label className="flex items-center gap-3 p-4 border rounded-lg cursor-pointer hover:border-[#1a4d2e] mb-4">
+                        <input
+                          type="checkbox"
+                          name="sameAsBilling"
+                          checked={formData.sameAsBilling}
+                          onChange={handleInputChange}
+                          className="w-5 h-5 text-[#1a4d2e] border-gray-300 rounded focus:ring-[#1a4d2e]"
+                        />
+                        <span className="text-[#2d2d2d]">Same as shipping address</span>
+                      </label>
+
+                      {/* Billing Address Selection - Only show if different from shipping */}
+                      {!formData.sameAsBilling && (
+                        <div className="space-y-4">
+                          {/* Saved Billing Addresses for Logged-in Users */}
+                          {isAuthenticated && savedAddresses.length > 0 && !useNewBillingAddress && (
+                            <div>
+                              <div className="flex items-center justify-between mb-4">
+                                <p className="text-sm text-[#666666]">Select from your saved addresses</p>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => openAddAddressDialog('billing')}
+                                  className="text-[#1a4d2e] hover:bg-[#1a4d2e]/10"
+                                >
+                                  <Plus className="w-4 h-4 mr-1" />
+                                  Add New
+                                </Button>
+                              </div>
+                              
+                              <div className="space-y-3">
+                                {savedAddresses.map((address) => (
+                                  <div
+                                    key={address.id}
+                                    onClick={() => handleSelectAddress(address.id, 'billing')}
+                                    className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                                      selectedBillingAddressId === address.id
+                                        ? 'border-[#1a4d2e] bg-[#1a4d2e]/5 ring-2 ring-[#1a4d2e]/20'
+                                        : 'border-gray-200 hover:border-[#1a4d2e]/50'
+                                    }`}
+                                  >
+                                    <div className="flex items-start justify-between">
+                                      <div className="flex items-start gap-3">
+                                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${
+                                          selectedBillingAddressId === address.id
+                                            ? 'border-[#1a4d2e] bg-[#1a4d2e]'
+                                            : 'border-gray-300'
+                                        }`}>
+                                          {selectedBillingAddressId === address.id && (
+                                            <Check className="w-3 h-3 text-white" />
+                                          )}
+                                        </div>
+                                        <div>
+                                          <p className="font-medium text-[#2d2d2d]">
+                                            {address.first_name} {address.last_name}
+                                            {address.is_default && (
+                                              <span className="ml-2 text-xs bg-[#1a4d2e]/10 text-[#1a4d2e] px-2 py-0.5 rounded">
+                                                Default
+                                              </span>
+                                            )}
+                                          </p>
+                                          <p className="text-sm text-[#666666]">
+                                            {address.address_line1}
+                                            {address.address_line2 && `, ${address.address_line2}`}
+                                          </p>
+                                          <p className="text-sm text-[#666666]">
+                                            {address.city}, {address.state} {address.zip_code}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              
+                              <button
+                                onClick={() => {
+                                  setUseNewBillingAddress(true);
+                                  setSelectedBillingAddressId(null);
+                                }}
+                                className="mt-4 text-sm text-[#1a4d2e] hover:underline flex items-center gap-1"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                                Enter a different billing address
+                              </button>
+                            </div>
+                          )}
+
+                          {/* New Billing Address Form */}
+                          {(useNewBillingAddress || !isAuthenticated || savedAddresses.length === 0) && (
+                            <div className="space-y-4">
+                              {isAuthenticated && savedAddresses.length > 0 && (
+                                <button
+                                  onClick={() => {
+                                    setUseNewBillingAddress(false);
+                                    if (savedAddresses.length > 0) {
+                                      const defaultAddr = savedAddresses.find(a => a.is_default) || savedAddresses[0];
+                                      handleSelectAddress(defaultAddr.id, 'billing');
+                                    }
+                                  }}
+                                  className="text-sm text-[#1a4d2e] hover:underline flex items-center gap-1 mb-4"
+                                >
+                                  <MapPin className="w-4 h-4" />
+                                  Use a saved address instead
+                                </button>
+                              )}
+                              
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                  <Label htmlFor="billingFirstName">First Name *</Label>
+                                  <Input
+                                    id="billingFirstName"
+                                    name="billingFirstName"
+                                    value={formData.billingFirstName}
+                                    onChange={handleInputChange}
+                                    placeholder="John"
+                                    className="mt-1"
+                                  />
+                                </div>
+                                <div>
+                                  <Label htmlFor="billingLastName">Last Name *</Label>
+                                  <Input
+                                    id="billingLastName"
+                                    name="billingLastName"
+                                    value={formData.billingLastName}
+                                    onChange={handleInputChange}
+                                    placeholder="Doe"
+                                    className="mt-1"
+                                  />
+                                </div>
+                              </div>
+                              <div>
+                                <Label htmlFor="billingAddress1">Street Address *</Label>
+                                <Input
+                                  id="billingAddress1"
+                                  name="billingAddress1"
+                                  value={formData.billingAddress1}
+                                  onChange={handleInputChange}
+                                  placeholder="123 Main Street"
+                                  className="mt-1"
+                                />
+                              </div>
+                              <div>
+                                <Label htmlFor="billingAddress2">Apartment, Suite, etc.</Label>
+                                <Input
+                                  id="billingAddress2"
+                                  name="billingAddress2"
+                                  value={formData.billingAddress2}
+                                  onChange={handleInputChange}
+                                  placeholder="Apt 4B"
+                                  className="mt-1"
+                                />
+                              </div>
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                  <Label htmlFor="billingCity">City *</Label>
+                                  <Input
+                                    id="billingCity"
+                                    name="billingCity"
+                                    value={formData.billingCity}
+                                    onChange={handleInputChange}
+                                    placeholder="New York"
+                                    className="mt-1"
+                                  />
+                                </div>
+                                <div>
+                                  <Label htmlFor="billingState">State *</Label>
+                                  <Select
+                                    value={formData.billingState}
+                                    onValueChange={(value) => setFormData(prev => ({ ...prev, billingState: value }))}
+                                  >
+                                    <SelectTrigger className="mt-1">
+                                      <SelectValue placeholder="Select State" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {US_STATES.map(state => (
+                                        <SelectItem key={state} value={state}>{state}</SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div>
+                                  <Label htmlFor="billingZipCode">ZIP Code *</Label>
+                                  <Input
+                                    id="billingZipCode"
+                                    name="billingZipCode"
+                                    value={formData.billingZipCode}
+                                    onChange={handleInputChange}
+                                    placeholder="10001"
+                                    className="mt-1"
+                                  />
+                                </div>
+                              </div>
+                              <div>
+                                <Label htmlFor="billingPhone">Phone Number</Label>
+                                <Input
+                                  id="billingPhone"
+                                  name="billingPhone"
+                                  type="tel"
+                                  value={formData.billingPhone}
+                                  onChange={handleInputChange}
+                                  placeholder="(555) 123-4567"
+                                  className="mt-1"
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
                     {/* Order Notes */}
                     <div className="mt-6">
@@ -591,6 +1158,164 @@ const CheckoutPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Add New Address Dialog */}
+      <Dialog open={showAddressDialog} onOpenChange={setShowAddressDialog}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Add New {addressDialogType === 'shipping' ? 'Shipping' : 'Billing'} Address
+            </DialogTitle>
+          </DialogHeader>
+          
+          <form onSubmit={handleAddNewAddress} className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="new_first_name">First Name *</Label>
+                <Input
+                  id="new_first_name"
+                  name="first_name"
+                  value={newAddressForm.first_name}
+                  onChange={handleNewAddressInputChange}
+                  placeholder="John"
+                  className="mt-1"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="new_last_name">Last Name *</Label>
+                <Input
+                  id="new_last_name"
+                  name="last_name"
+                  value={newAddressForm.last_name}
+                  onChange={handleNewAddressInputChange}
+                  placeholder="Doe"
+                  className="mt-1"
+                  required
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="new_address_line1">Street Address *</Label>
+              <Input
+                id="new_address_line1"
+                name="address_line1"
+                value={newAddressForm.address_line1}
+                onChange={handleNewAddressInputChange}
+                placeholder="123 Main Street"
+                className="mt-1"
+                required
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="new_address_line2">Apartment, Suite, etc.</Label>
+              <Input
+                id="new_address_line2"
+                name="address_line2"
+                value={newAddressForm.address_line2}
+                onChange={handleNewAddressInputChange}
+                placeholder="Apt 4B"
+                className="mt-1"
+              />
+            </div>
+            
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="new_city">City *</Label>
+                <Input
+                  id="new_city"
+                  name="city"
+                  value={newAddressForm.city}
+                  onChange={handleNewAddressInputChange}
+                  placeholder="New York"
+                  className="mt-1"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="new_state">State *</Label>
+                <Select
+                  value={newAddressForm.state}
+                  onValueChange={(value) => setNewAddressForm(prev => ({ ...prev, state: value }))}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="State" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {US_STATES.map(state => (
+                      <SelectItem key={state} value={state}>{state}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="new_zip_code">ZIP Code *</Label>
+                <Input
+                  id="new_zip_code"
+                  name="zip_code"
+                  value={newAddressForm.zip_code}
+                  onChange={handleNewAddressInputChange}
+                  placeholder="10001"
+                  className="mt-1"
+                  required
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="new_phone">Phone Number *</Label>
+              <Input
+                id="new_phone"
+                name="phone"
+                type="tel"
+                value={newAddressForm.phone}
+                onChange={handleNewAddressInputChange}
+                placeholder="(555) 123-4567"
+                className="mt-1"
+                required
+              />
+            </div>
+            
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                name="is_default"
+                checked={newAddressForm.is_default}
+                onChange={handleNewAddressInputChange}
+                className="w-4 h-4 text-[#1a4d2e] border-gray-300 rounded focus:ring-[#1a4d2e]"
+              />
+              <span className="text-sm text-[#666666]">Set as default address</span>
+            </label>
+            
+            <div className="flex gap-3 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowAddressDialog(false)}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={isAddingAddress}
+                className="flex-1 bg-[#1a4d2e] hover:bg-[#143d24] text-white"
+              >
+                {isAddingAddress ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                    Adding...
+                  </>
+                ) : (
+                  'Add Address'
+                )}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>

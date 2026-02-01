@@ -1018,10 +1018,64 @@ async def get_product_reviews(product_id: str, limit: int = 10, skip: int = 0):
     ]
     stats = await db.reviews.aggregate(pipeline).to_list(1)
     
+    # Get rating distribution
+    rating_pipeline = [
+        {"$match": {"product_id": product_id}},
+        {"$group": {"_id": "$rating", "count": {"$sum": 1}}}
+    ]
+    rating_dist = await db.reviews.aggregate(rating_pipeline).to_list(5)
+    rating_distribution = {i: 0 for i in range(1, 6)}
+    for item in rating_dist:
+        rating_distribution[item["_id"]] = item["count"]
+    
     return {
         "reviews": reviews,
-        "average_rating": stats[0]["avg_rating"] if stats else 0,
-        "total_count": stats[0]["count"] if stats else 0
+        "average_rating": round(stats[0]["avg_rating"], 1) if stats else 0,
+        "total_count": stats[0]["count"] if stats else 0,
+        "rating_distribution": rating_distribution
+    }
+
+@api_router.get("/products/{product_id}/can-review")
+async def check_can_review(product_id: str, current_user: dict = Depends(get_current_user)):
+    """Check if current user can write a review for this product"""
+    if not current_user:
+        return {
+            "can_review": False,
+            "reason": "not_logged_in",
+            "message": "Please log in to write a review"
+        }
+    
+    # Check if user already reviewed this product
+    existing_review = await db.reviews.find_one({
+        "product_id": product_id, 
+        "user_id": current_user["id"]
+    })
+    if existing_review:
+        return {
+            "can_review": False,
+            "reason": "already_reviewed",
+            "message": "You have already reviewed this product"
+        }
+    
+    # Check if user has purchased and received this product
+    order = await db.orders.find_one({
+        "user_id": current_user["id"],
+        "items.product_id": product_id,
+        "status": {"$in": ["delivered", "shipped", "processing", "confirmed"]}
+    })
+    
+    if not order:
+        return {
+            "can_review": False,
+            "reason": "not_purchased",
+            "message": "You need to purchase this product to write a review"
+        }
+    
+    return {
+        "can_review": True,
+        "reason": "eligible",
+        "message": "You can write a review for this product",
+        "verified_purchase": True
     }
 
 @api_router.post("/products/{product_id}/reviews")

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { 
   User, Package, Heart, MapPin, LogOut, ChevronRight,
-  Edit2, Trash2, Plus, Eye, X
+  Edit2, Trash2, Plus, Eye
 } from 'lucide-react';
 import axios from 'axios';
 import { Button } from '../components/ui/button';
@@ -429,7 +429,12 @@ const AccountPage = () => {
                               <p className="font-semibold text-[#2d2d2d]">
                                 ${order.total.toFixed(2)}
                               </p>
-                              <Button variant="outline" size="sm" className="text-[#1a4d2e]">
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="text-[#1a4d2e]"
+                                onClick={() => navigate(`/order/${order.id}`)}
+                              >
                                 <Eye className="w-4 h-4 mr-1" />
                                 View Details
                               </Button>

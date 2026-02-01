@@ -10,6 +10,7 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import { AuthProvider } from "@/context/AuthContext";
 
 // Components
+import ScrollToTop from "@/components/ScrollToTop";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
@@ -45,6 +46,7 @@ import PrivacyPage from "@/pages/PrivacyPage";
 import TrackOrderPage from "@/pages/TrackOrderPage";
 import WishlistPage from "@/pages/WishlistPage";
 import ShippingInfoPage from "@/pages/ShippingInfoPage";
+import OrderDetailPage from "@/pages/OrderDetailPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -93,6 +95,7 @@ function App() {
         <CartProvider>
           <WishlistProvider>
             <BrowserRouter>
+              <ScrollToTop />
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
@@ -115,6 +118,7 @@ function App() {
                 <Route path="/track-order" element={<TrackOrderPage />} />
                 <Route path="/wishlist" element={<WishlistPage />} />
                 <Route path="/shipping-info" element={<ShippingInfoPage />} />
+                <Route path="/order/:orderId" element={<OrderDetailPage />} />
               </Routes>
             </BrowserRouter>
             <Toaster position="top-right" richColors />

@@ -13,20 +13,21 @@ import { useWishlist } from '../context/WishlistContext';
 import { toast } from 'sonner';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import ProductReviews from '../components/ProductReviews';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { addToCart, isInCart, getCartItem } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
   
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
-  const [reviews, setReviews] = useState([]);
+  const [reviewStats, setReviewStats] = useState({ total_count: 0, average_rating: 0 });
   const [relatedProducts, setRelatedProducts] = useState([]);
 
   useEffect(() => {
@@ -36,9 +37,12 @@ const ProductDetail = () => {
         const response = await axios.get(`${API}/products/${id}`);
         setProduct(response.data);
         
-        // Fetch reviews
-        const reviewsRes = await axios.get(`${API}/products/${id}/reviews`);
-        setReviews(reviewsRes.data.reviews || []);
+        // Fetch review stats
+        const reviewsRes = await axios.get(`${API}/products/${id}/reviews?limit=1`);
+        setReviewStats({
+          total_count: reviewsRes.data.total_count || 0,
+          average_rating: reviewsRes.data.average_rating || 0
+        });
         
         // Fetch related products
         const relatedRes = await axios.get(`${API}/products?category=${response.data.category}&limit=4`);
@@ -163,12 +167,12 @@ const ProductDetail = () => {
                   {[...Array(5)].map((_, i) => (
                     <Star 
                       key={i} 
-                      className={`w-5 h-5 ${i < Math.floor(product.rating) ? 'text-[#f5a623] fill-[#f5a623]' : 'text-gray-300'}`}
+                      className={`w-5 h-5 ${i < Math.floor(reviewStats.average_rating || product.rating) ? 'text-[#f5a623] fill-[#f5a623]' : 'text-gray-300'}`}
                     />
                   ))}
                 </div>
-                <span className="text-[#2d2d2d] font-semibold">{product.rating}</span>
-                <span className="text-[#666666]">({product.review_count || 0} reviews)</span>
+                <span className="text-[#2d2d2d] font-semibold">{reviewStats.average_rating > 0 ? reviewStats.average_rating.toFixed(1) : product.rating}</span>
+                <span className="text-[#666666]">({reviewStats.total_count || product.review_count || 0} reviews)</span>
               </div>
 
               {/* Price */}
@@ -223,30 +227,50 @@ const ProductDetail = () => {
 
               {/* Quantity & Add to Cart */}
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex items-center border rounded-lg">
-                  <button 
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="p-3 hover:bg-gray-100 transition-colors"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                  <span className="px-6 font-semibold">{quantity}</span>
-                  <button 
-                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                    className="p-3 hover:bg-gray-100 transition-colors"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                </div>
+                {!isInCart(product.id) ? (
+                  <>
+                    <div className="flex items-center border rounded-lg">
+                      <button 
+                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                        className="p-3 hover:bg-gray-100 transition-colors"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="px-6 font-semibold">{quantity}</span>
+                      <button 
+                        onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                        className="p-3 hover:bg-gray-100 transition-colors"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
 
-                <Button 
-                  onClick={handleAddToCart}
-                  disabled={product.stock === 0}
-                  className="flex-1 md:flex-none bg-[#1a4d2e] hover:bg-[#143d24] text-white px-8 py-6 rounded-full text-base font-semibold"
-                >
-                  <ShoppingBag className="w-5 h-5 mr-2" />
-                  Add to Cart
-                </Button>
+                    <Button 
+                      onClick={handleAddToCart}
+                      disabled={product.stock === 0}
+                      className="flex-1 md:flex-none bg-[#1a4d2e] hover:bg-[#143d24] text-white px-8 py-6 rounded-full text-base font-semibold"
+                    >
+                      <ShoppingBag className="w-5 h-5 mr-2" />
+                      Add to Cart
+                    </Button>
+                  </>
+                ) : (
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-1">
+                    <div className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg">
+                      <Check className="w-5 h-5" />
+                      <span className="font-medium">
+                        In Cart ({getCartItem(product.id)?.quantity || 1} {getCartItem(product.id)?.quantity === 1 ? 'item' : 'items'})
+                      </span>
+                    </div>
+                    <Button 
+                      onClick={() => navigate('/cart')}
+                      className="bg-[#1a4d2e] hover:bg-[#143d24] text-white px-8 py-6 rounded-full text-base font-semibold"
+                    >
+                      <ShoppingBag className="w-5 h-5 mr-2" />
+                      View Cart
+                    </Button>
+                  </div>
+                )}
 
                 <Button
                   variant="outline"
@@ -304,7 +328,7 @@ const ProductDetail = () => {
             <TabsList className="grid w-full grid-cols-3 mb-6">
               <TabsTrigger value="features">Features</TabsTrigger>
               <TabsTrigger value="specifications">Specifications</TabsTrigger>
-              <TabsTrigger value="reviews">Reviews ({reviews.length})</TabsTrigger>
+              <TabsTrigger value="reviews">Reviews ({reviewStats.total_count || 0})</TabsTrigger>
             </TabsList>
             
             <TabsContent value="features" className="space-y-4">
@@ -354,41 +378,7 @@ const ProductDetail = () => {
             </TabsContent>
             
             <TabsContent value="reviews">
-              {reviews.length > 0 ? (
-                <div className="space-y-6">
-                  {reviews.map((review) => (
-                    <div key={review.id} className="border-b pb-6">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 rounded-full bg-[#1a4d2e] flex items-center justify-center text-white font-semibold">
-                          {review.user_name[0]}
-                        </div>
-                        <div>
-                          <p className="font-semibold text-[#2d2d2d]">{review.user_name}</p>
-                          <div className="flex items-center gap-2">
-                            <div className="flex">
-                              {[...Array(5)].map((_, i) => (
-                                <Star 
-                                  key={i} 
-                                  className={`w-3 h-3 ${i < review.rating ? 'text-[#f5a623] fill-[#f5a623]' : 'text-gray-300'}`}
-                                />
-                              ))}
-                            </div>
-                            {review.verified_purchase && (
-                              <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
-                                Verified Purchase
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <h4 className="font-semibold text-[#2d2d2d] mt-3">{review.title}</h4>
-                      <p className="text-[#666666] mt-1">{review.comment}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[#666666] text-center py-8">No reviews yet. Be the first to review this product!</p>
-              )}
+              <ProductReviews productId={product.id} />
             </TabsContent>
           </Tabs>
         </div>
