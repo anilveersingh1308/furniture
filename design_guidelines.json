@@ -1,0 +1,142 @@
+{
+  "design_system": {
+    "typography": {
+      "font_family": {
+        "heading": "Manrope, sans-serif",
+        "body": "Inter, sans-serif",
+        "accent": "Playfair Display, serif"
+      },
+      "scale": {
+        "h1": "text-5xl md:text-6xl font-bold tracking-tight",
+        "h2": "text-3xl md:text-4xl font-bold tracking-tight",
+        "h3": "text-2xl font-semibold",
+        "body_large": "text-lg leading-relaxed",
+        "body": "text-base leading-relaxed text-muted-foreground",
+        "caption": "text-sm font-medium tracking-wide uppercase"
+      }
+    },
+    "colors": {
+      "primary": "#1a4d2e",
+      "primary_foreground": "#ffffff",
+      "secondary": "#f5a623",
+      "secondary_foreground": "#ffffff",
+      "accent": "#ffffff",
+      "background": "#f5f5f5",
+      "foreground": "#2d2d2d",
+      "muted": "#666666",
+      "border": "#e5e5e5"
+    },
+    "spacing": {
+      "container": "container mx-auto px-4 md:px-6",
+      "section_padding": "py-16 md:py-24",
+      "element_gap": "gap-6 md:gap-8"
+    },
+    "visual_enhancers": {
+      "radius": "rounded-none",
+      "shadows": "shadow-sm hover:shadow-md transition-shadow duration-300",
+      "glass": "bg-white/80 backdrop-blur-md border border-white/20",
+      "animation": {
+        "hover": "transition-all duration-300 ease-out hover:-translate-y-1",
+        "fade_in": "animate-in fade-in duration-700 slide-in-from-bottom-4"
+      }
+    }
+  },
+  "layout_structure": {
+    "header": {
+      "type": "sticky",
+      "style": "bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 border-b border-border/40",
+      "elements": [
+        "Logo (Left)",
+        "Navigation (Center: Home, Shop, Product, Contact, About)",
+        "Icons (Right: Search, Wishlist, Cart, Profile)"
+      ]
+    },
+    "hero": {
+      "layout": "grid grid-cols-1 lg:grid-cols-2 gap-12 items-center",
+      "content": "Left: Headline, Subtext, CTA, Rating. Right: Asymmetric Image Grid (Masonry style)",
+      "background": "bg-[#f5f5f5]"
+    },
+    "features": {
+      "layout": "grid grid-cols-1 md:grid-cols-3 gap-8",
+      "cards": "Aspect ratio 3/4, full image background with overlay text"
+    },
+    "products": {
+      "layout": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8",
+      "filters": "Tab list (All, Chair, Sofa, Lamp, Carpet)",
+      "card_style": "Minimalist, image top, details bottom, hover: quick add"
+    },
+    "flash_sale": {
+      "layout": "flex flex-col md:flex-row items-center justify-between bg-[#e8f3ea] p-12 rounded-2xl",
+      "timer": "Large distinct number blocks"
+    },
+    "footer": {
+      "layout": "grid grid-cols-1 md:grid-cols-4 gap-12 border-t pt-16",
+      "style": "bg-white text-muted-foreground"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#1a4d2e] text-white hover:bg-[#143d24] rounded-full px-8 py-6 text-lg",
+      "secondary": "bg-[#f5a623] text-white hover:bg-[#d99018] rounded-full",
+      "outline": "border-2 border-[#1a4d2e] text-[#1a4d2e] hover:bg-[#1a4d2e] hover:text-white rounded-full"
+    },
+    "cards": {
+      "product": "group relative bg-white rounded-xl overflow-hidden border border-transparent hover:border-border transition-all",
+      "feature": "relative overflow-hidden rounded-2xl aspect-[4/5] group cursor-pointer"
+    },
+    "inputs": {
+      "default": "h-12 rounded-full border-gray-200 focus:border-[#1a4d2e] focus:ring-[#1a4d2e]"
+    }
+  },
+  "image_urls": {
+    "hero_grid": [
+      "https://images.unsplash.com/photo-1722603037476-79fb31d12f55?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwZnVybml0dXJlJTIwbGlmZXN0eWxlJTIwaGVyb3xlbnwwfHx8fDE3Njk5MjY4NjJ8MA&ixlib=rb-4.1.0&q=85",
+      "https://images.unsplash.com/photo-1708758487256-8a3a73565dc2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwZnVybml0dXJlJTIwbGlmZXN0eWxlJTIwaGVyb3xlbnwwfHx8fDE3Njk5MjY4NjJ8MA&ixlib=rb-4.1.0&q=85",
+      "https://images.unsplash.com/photo-1680786722875-f520bc994d2c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwZnVybml0dXJlJTIwbGlmZXN0eWxlJTIwaGVyb3xlbnwwfHx8fDE3Njk5MjY4NjJ8MA&ixlib=rb-4.1.0&q=85"
+    ],
+    "products": {
+      "sofas": [
+        "https://images.unsplash.com/photo-1763565909003-46e9dfb68a00?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwbGl2aW5nJTIwcm9vbSUyMGZ1cm5pdHVyZSUyMHNvZmF8ZW58MHx8fHwxNzY5OTI2ODM3fDA&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1759722665935-0967b4e0da93?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwbGl2aW5nJTIwcm9vbSUyMGZ1cm5pdHVyZSUyMHNvZmF8ZW58MHx8fHwxNzY5OTI2ODM3fDA&ixlib=rb-4.1.0&q=85"
+      ],
+      "chairs": [
+        "https://images.unsplash.com/photo-1769690399150-6638f69e491a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBkaW5pbmclMjBjaGFpciUyMHdvb2QlMjBhZXN0aGV0aWN8ZW58MHx8fHwxNzY5OTI2ODQyfDA&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1769473357479-d94ce818dba7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBkaW5pbmclMjBjaGFpciUyMHdvb2QlMjBhZXN0aGV0aWN8ZW58MHx8fHwxNzY5OTI2ODQyfDA&ixlib=rb-4.1.0&q=85"
+      ],
+      "lighting": [
+        "https://images.unsplash.com/photo-1758945630632-7a8f1caffc6d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBwZW5kYW50JTIwbGlnaHRpbmclMjBpbnRlcmlvciUyMGRlc2lnbnxlbnwwfHx8fDE3Njk5MjY4NDZ8MA&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1766802033683-77fc32c2b6a5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBwZW5kYW50JTIwbGlnaHRpbmclMjBpbnRlcmlvciUyMGRlc2lnbnxlbnwwfHx8fDE3Njk5MjY4NDZ8MA&ixlib=rb-4.1.0&q=85"
+      ]
+    },
+    "instagram": [
+      "https://images.unsplash.com/photo-1760602531040-bf78b98bba82?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwxfHxhZXN0aGV0aWMlMjBpbnRlcmlvciUyMGRlc2lnbiUyMGRldGFpbCUyMHNxdWFyZXxlbnwwfHx8fDE3Njk5MjY4NjZ8MA&ixlib=rb-4.1.0&q=85",
+      "https://images.unsplash.com/photo-1766939366485-a5a108ffb917?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwyfHxhZXN0aGV0aWMlMjBpbnRlcmlvciUyMGRlc2lnbiUyMGRldGFpbCUyMHNxdWFyZXxlbnwwfHx8fDE3Njk5MjY4NjZ8MA&ixlib=rb-4.1.0&q=85",
+      "https://images.unsplash.com/photo-1769066137878-1d199b3eb010?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwzfHxhZXN0aGV0aWMlMjBpbnRlcmlvciUyMGRlc2lnbiUyMGRldGFpbCUyMHNxdWFyZXxlbnwwfHx8fDE3Njk5MjY4NjZ8MA&ixlib=rb-4.1.0&q=85",
+      "https://images.unsplash.com/photo-1769066137978-6c976f8ccefa?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHw0fHxhZXN0aGV0aWMlMjBpbnRlcmlvciUyMGRlc2lnbiUyMGRldGFpbCUyMHNxdWFyZXxlbnwwfHx8fDE3Njk5MjY4NjZ8MA&ixlib=rb-4.1.0&q=85"
+    ],
+    "blog": [
+      "https://images.unsplash.com/photo-1761330439671-a7f20c285c5e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBsaXZpbmclMjByb29tJTIwaW50ZXJpb3IlMjBkZXNpZ24lMjBibG9nfGVufDB8fHx8MTc2OTkyNjg3MXww&ixlib=rb-4.1.0&q=85",
+      "https://images.unsplash.com/photo-1758565811465-4c64744b898a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBsaXZpbmclMjByb29tJTIwaW50ZXJpb3IlMjBkZXNpZ24lMjBibG9nfGVufDB8fHx8MTc2OTkyNjg3MXww&ixlib=rb-4.1.0&q=85"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "CRITICAL: The project uses JavaScript (.js), NOT TypeScript. Do not create .tsx or .ts files.",
+    "CRITICAL: Match the provided screenshot layout exactly for the Footer, Newsletter, and FAQ sections.",
+    "Use 'Manrope' font for all headings to give a modern, geometric feel.",
+    "Use 'Inter' for body text for readability.",
+    "Implement the 'Forest Green' (#1a4d2e) as the primary brand color.",
+    "Use 'Amber' (#f5a623) for high-priority CTAs like 'Subscribe' or 'Sale'.",
+    "Ensure all interactive elements have 'data-testid' attributes.",
+    "Use Shadcn UI components for Accordion (FAQ), Dialog, and Inputs.",
+    "Create a 'LandingPage.js' that composes all these sections.",
+    "Use 'lucide-react' for all icons.",
+    "Ensure the design is fully responsive (mobile-first approach)."
+  ],
+  "universal_guidelines": [
+    "Avoid generic centered layouts; use asymmetry where possible.",
+    "Use 2-3x more spacing than typical designs.",
+    "Add micro-interactions to all buttons and cards (hover lift, shadow expansion).",
+    "Never use pure black (#000000); use dark charcoal (#2d2d2d).",
+    "Ensure high contrast for accessibility."
+  ]
+}
