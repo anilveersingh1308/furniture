@@ -50,6 +50,24 @@ code {
     background: var(--furniture-primary);
 }
 
+/* Custom scrollbar for filter sections */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--furniture-primary);
+}
+
 /* Smooth scroll */
 html {
     scroll-behavior: smooth;

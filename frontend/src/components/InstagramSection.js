@@ -11,29 +11,29 @@ const InstagramSection = () => {
   ];
 
   return (
-    <section className="py-16 md:py-24 bg-white" data-testid="instagram-section">
+    <section className="py-10 md:py-16 lg:py-20 bg-white" data-testid="instagram-section">
       <div className="container mx-auto px-4 md:px-6">
         {/* Section Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="w-8 h-0.5 bg-[#f5a623]"></div>
-            <span className="text-[#1a4d2e] font-medium text-sm tracking-wide">Follow Us</span>
-            <div className="w-8 h-0.5 bg-[#f5a623]"></div>
+        <div className="text-center mb-8 md:mb-12">
+          <div className="flex items-center justify-center gap-2 mb-3 md:mb-4">
+            <div className="w-6 md:w-8 h-0.5 bg-[#f5a623]"></div>
+            <span className="text-[#1a4d2e] font-medium text-xs md:text-sm tracking-wide">Follow Us</span>
+            <div className="w-6 md:w-8 h-0.5 bg-[#f5a623]"></div>
           </div>
-          <h2 className="font-['Manrope'] text-3xl md:text-4xl font-bold text-[#2d2d2d]">
+          <h2 className="font-['Manrope'] text-2xl sm:text-3xl md:text-4xl font-bold text-[#2d2d2d]">
             Follow Us On <span className="text-[#1a4d2e]">Instagram</span>
           </h2>
         </div>
         
         {/* Instagram Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-3 md:grid-cols-5 gap-2 md:gap-3 lg:gap-4">
           {images.map((image, index) => (
             <a 
               key={index}
               href="https://instagram.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="relative aspect-square overflow-hidden rounded-xl group"
+              className="relative aspect-square overflow-hidden rounded-lg md:rounded-xl group"
               data-testid={`instagram-image-${index}`}
             >
               <img 
@@ -47,12 +47,11 @@ const InstagramSection = () => {
                   : 'bg-[#1a4d2e]/0 group-hover:bg-[#1a4d2e]/60'
               }`}>
                 <Instagram 
-                  className={`text-white transition-all duration-300 ${
+                  className={`text-white transition-all duration-300 w-6 h-6 md:w-8 md:h-8 ${
                     index === 2 
                       ? 'opacity-100 scale-100' 
                       : 'opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100'
                   }`} 
-                  size={32} 
                 />
               </div>
             </a>

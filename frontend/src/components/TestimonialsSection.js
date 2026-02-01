@@ -40,32 +40,32 @@ const TestimonialsSection = () => {
   };
 
   return (
-    <section id="testimonials" className="py-16 md:py-24 bg-white" data-testid="testimonials-section">
+    <section id="testimonials" className="py-10 md:py-16 lg:py-20 bg-white" data-testid="testimonials-section">
       <div className="container mx-auto px-4 md:px-6">
         {/* Section Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="w-8 h-0.5 bg-[#f5a623]"></div>
-            <span className="text-[#1a4d2e] font-medium text-sm tracking-wide">Testimonial</span>
-            <div className="w-8 h-0.5 bg-[#f5a623]"></div>
+        <div className="text-center mb-8 md:mb-12">
+          <div className="flex items-center justify-center gap-2 mb-3 md:mb-4">
+            <div className="w-6 md:w-8 h-0.5 bg-[#f5a623]"></div>
+            <span className="text-[#1a4d2e] font-medium text-xs md:text-sm tracking-wide">Testimonial</span>
+            <div className="w-6 md:w-8 h-0.5 bg-[#f5a623]"></div>
           </div>
-          <h2 className="font-['Manrope'] text-3xl md:text-4xl font-bold text-[#2d2d2d]">
+          <h2 className="font-['Manrope'] text-2xl sm:text-3xl md:text-4xl font-bold text-[#2d2d2d]">
             What Our Clients Say
           </h2>
         </div>
         
         {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
           {testimonials.slice(0, 2).map((testimonial) => (
             <div 
               key={testimonial.id}
-              className="bg-white rounded-2xl p-6 md:p-8 border border-gray-100 hover:shadow-lg transition-all duration-300"
+              className="bg-white rounded-xl md:rounded-2xl p-5 md:p-6 lg:p-8 border border-gray-100 hover:shadow-lg transition-all duration-300 shadow-sm"
               data-testid={`testimonial-${testimonial.id}`}
             >
-              <div className="flex items-start gap-4">
+              <div className="flex items-start gap-3 md:gap-4">
                 {/* Avatar with green border */}
                 <div className="relative flex-shrink-0">
-                  <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-[#1a4d2e]">
+                  <div className="w-14 h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border-[3px] md:border-4 border-[#1a4d2e]">
                     <img 
                       src={testimonial.image} 
                       alt={testimonial.name}
@@ -78,21 +78,21 @@ const TestimonialsSection = () => {
                 <div className="flex-1">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h4 className="font-['Manrope'] font-semibold text-[#2d2d2d] text-lg">{testimonial.name}</h4>
-                      <p className="text-[#666666] text-sm">{testimonial.role}</p>
-                      <div className="flex items-center gap-1 mt-1">
+                      <h4 className="font-['Manrope'] font-semibold text-[#2d2d2d] text-sm md:text-base lg:text-lg">{testimonial.name}</h4>
+                      <p className="text-[#666666] text-xs md:text-sm">{testimonial.role}</p>
+                      <div className="flex items-center gap-0.5 md:gap-1 mt-0.5 md:mt-1">
                         {[...Array(5)].map((_, i) => (
-                          <Star key={i} size={14} className="text-[#f5a623]" fill="#f5a623" />
+                          <Star key={i} size={12} className="md:w-3.5 md:h-3.5 text-[#f5a623]" fill="#f5a623" />
                         ))}
-                        <span className="text-[#2d2d2d] font-medium text-sm ml-1">{testimonial.rating}</span>
+                        <span className="text-[#2d2d2d] font-medium text-xs md:text-sm ml-1">{testimonial.rating}</span>
                       </div>
                     </div>
-                    <Quote className="text-[#1a4d2e] w-10 h-10 flex-shrink-0" />
+                    <Quote className="text-[#1a4d2e] w-7 h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 flex-shrink-0" />
                   </div>
                 </div>
               </div>
               
-              <p className="text-[#666666] leading-relaxed mt-4">
+              <p className="text-[#666666] leading-relaxed mt-3 md:mt-4 text-xs md:text-sm lg:text-base">
                 {testimonial.text}
               </p>
             </div>
@@ -100,21 +100,21 @@ const TestimonialsSection = () => {
         </div>
         
         {/* Navigation Dots */}
-        <div className="flex justify-center gap-2 mt-8">
+        <div className="flex justify-center gap-2 mt-6 md:mt-8">
           <button 
             onClick={prevSlide}
-            className="w-8 h-8 rounded-full border border-[#1a4d2e] flex items-center justify-center text-[#1a4d2e] hover:bg-[#1a4d2e] hover:text-white transition-colors"
+            className="w-7 h-7 md:w-8 md:h-8 rounded-full border border-[#1a4d2e] flex items-center justify-center text-[#1a4d2e] hover:bg-[#1a4d2e] hover:text-white transition-colors"
             aria-label="Previous"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={14} className="md:w-4 md:h-4" />
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 md:gap-2">
             {[0, 1].map((dot) => (
               <button
                 key={dot}
                 onClick={() => setActiveIndex(dot)}
-                className={`w-8 h-1 rounded-full transition-all ${
-                  activeIndex === dot ? 'bg-[#1a4d2e] w-12' : 'bg-gray-300'
+                className={`h-1 rounded-full transition-all ${
+                  activeIndex === dot ? 'bg-[#1a4d2e] w-8 md:w-12' : 'bg-gray-300 w-6 md:w-8'
                 }`}
                 aria-label={`Slide ${dot + 1}`}
               />
@@ -122,10 +122,10 @@ const TestimonialsSection = () => {
           </div>
           <button 
             onClick={nextSlide}
-            className="w-8 h-8 rounded-full border border-[#1a4d2e] flex items-center justify-center text-[#1a4d2e] hover:bg-[#1a4d2e] hover:text-white transition-colors"
+            className="w-7 h-7 md:w-8 md:h-8 rounded-full border border-[#1a4d2e] flex items-center justify-center text-[#1a4d2e] hover:bg-[#1a4d2e] hover:text-white transition-colors"
             aria-label="Next"
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={14} className="md:w-4 md:h-4" />
           </button>
         </div>
       </div>
